@@ -13,6 +13,8 @@ A simple and user-friendly CGPA Calculator developed using C++ as part of my Cod
 - Save results in a text file
 - View previously saved results
 - Menu-driven interface
+- Calculate Semester GPA for each semester
+- Calculate Overall CGPA across multiple semesters
 
 ## Technologies Used
 
