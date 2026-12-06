@@ -17,95 +17,130 @@ struct Subject
 void calculateCGPA()
 {
     string studentName;
-    int n;
+    int semesters;
 
-    float totalCredits = 0;
-    float totalPoints = 0;
+    float overallCredits = 0;
+    float overallPoints = 0;
 
     cout << "\nEnter Student Name: ";
     getline(cin, studentName);
 
-    cout << "Enter Number of Subjects: ";
-    cin >> n;
+    cout << "Enter Number of Semesters: ";
+    cin >> semesters;
 
-    if(n <= 0)
+    if (semesters <= 0)
     {
-        cout << "Invalid number of subjects!\n";
+        cout << "Invalid number of semesters!\n";
         return;
     }
 
-    vector<Subject> subjects(n);
+    ofstream file("result.txt", ios::app);
 
-    for(int i = 0; i < n; i++)
+    if (!file)
     {
-        cout << "\nSubject " << i + 1 << endl;
-
-        cout << "Enter Subject Name: ";
-        cin >> subjects[i].name;
-
-        cout << "Enter Grade (0-10): ";
-        cin >> subjects[i].grade;
-
-        cout << "Enter Credit Hours: ";
-        cin >> subjects[i].credits;
-
-        if(subjects[i].grade < 0 ||
-           subjects[i].grade > 10 ||
-           subjects[i].credits <= 0)
-        {
-            cout << "Invalid input!\n";
-            return;
-        }
-
-        subjects[i].points =
-            subjects[i].grade * subjects[i].credits;
-
-        totalPoints += subjects[i].points;
-        totalCredits += subjects[i].credits;
+        cout << "Error opening result file!\n";
+        return;
     }
 
-    float cgpa = totalPoints / totalCredits;
-
     cout << fixed << setprecision(2);
+    file << fixed << setprecision(2);
 
     cout << "\n===== STUDENT RESULT =====\n";
     cout << "Student Name: " << studentName << endl;
 
-    for(int i = 0; i < n; i++)
-    {
-        cout << subjects[i].name
-             << " | Grade: " << subjects[i].grade
-             << " | Credits: " << subjects[i].credits
-             << " | Points: " << subjects[i].points << endl;
-    }
-
-    cout << "Total Credits: " << totalCredits << endl;
-    cout << "Total Grade Points: " << totalPoints << endl;
-    cout << "Final CGPA: " << cgpa << endl;
-
-    ofstream file("result.txt", ios::app);
-
-    if(!file)
-    {
-        cout << "Error saving result!\n";
-        return;
-    }
-
-    file << fixed << setprecision(2);
     file << "\n===== STUDENT RESULT =====\n";
     file << "Student Name: " << studentName << endl;
 
-    for(int i = 0; i < n; i++)
+    for (int s = 1; s <= semesters; s++)
     {
-        file << subjects[i].name
-             << " | Grade: " << subjects[i].grade
-             << " | Credits: " << subjects[i].credits
-             << " | Points: " << subjects[i].points << endl;
+        int n;
+        float semesterCredits = 0;
+        float semesterPoints = 0;
+
+        cout << "\n===== SEMESTER " << s << " =====\n";
+        cout << "Enter Number of Subjects: ";
+        cin >> n;
+
+        if (n <= 0)
+        {
+            cout << "Invalid number of subjects!\n";
+            file.close();
+            return;
+        }
+
+        vector<Subject> subjects(n);
+
+        for (int i = 0; i < n; i++)
+        {
+            cout << "\nSubject " << i + 1 << endl;
+
+            cout << "Enter Subject Name: ";
+            cin >> subjects[i].name;
+
+            cout << "Enter Grade (0-10): ";
+            cin >> subjects[i].grade;
+
+            cout << "Enter Credit Hours: ";
+            cin >> subjects[i].credits;
+
+            if (subjects[i].grade < 0 ||
+                subjects[i].grade > 10 ||
+                subjects[i].credits <= 0)
+            {
+                cout << "Invalid input!\n";
+                file.close();
+                return;
+            }
+
+            subjects[i].points =
+                subjects[i].grade * subjects[i].credits;
+
+            semesterPoints += subjects[i].points;
+            semesterCredits += subjects[i].credits;
+        }
+
+        float semesterGPA = semesterPoints / semesterCredits;
+
+        overallPoints += semesterPoints;
+        overallCredits += semesterCredits;
+
+        cout << "\nSemester " << s << " Details:\n";
+
+        file << "\nSemester " << s << " Details:\n";
+
+        for (int i = 0; i < n; i++)
+        {
+            cout << subjects[i].name
+                 << " | Grade: " << subjects[i].grade
+                 << " | Credits: " << subjects[i].credits
+                 << " | Points: " << subjects[i].points << endl;
+
+            file << subjects[i].name
+                 << " | Grade: " << subjects[i].grade
+                 << " | Credits: " << subjects[i].credits
+                 << " | Points: " << subjects[i].points << endl;
+        }
+
+        cout << "Total Semester Credits: " << semesterCredits << endl;
+        cout << "Total Semester Points: " << semesterPoints << endl;
+        cout << "Semester GPA: " << semesterGPA << endl;
+
+        file << "Total Semester Credits: " << semesterCredits << endl;
+        file << "Total Semester Points: " << semesterPoints << endl;
+        file << "Semester GPA: " << semesterGPA << endl;
     }
 
-    file << "Total Credits: " << totalCredits << endl;
-    file << "Total Grade Points: " << totalPoints << endl;
-    file << "Final CGPA: " << cgpa << endl;
+    float cgpa = overallPoints / overallCredits;
+
+    cout << "\n===== OVERALL RESULT =====\n";
+    cout << "Total Credits: " << overallCredits << endl;
+    cout << "Total Grade Points: " << overallPoints << endl;
+    cout << "Overall CGPA: " << cgpa << endl;
+
+    file << "\n===== OVERALL RESULT =====\n";
+    file << "Total Credits: " << overallCredits << endl;
+    file << "Total Grade Points: " << overallPoints << endl;
+    file << "Overall CGPA: " << cgpa << endl;
 
     file.close();
 
@@ -116,7 +151,7 @@ void viewResult()
 {
     ifstream file("result.txt");
 
-    if(!file)
+    if (!file)
     {
         cout << "\nNo saved result found!\n";
         return;
@@ -126,7 +161,7 @@ void viewResult()
 
     cout << "\n===== SAVED RESULTS =====\n";
 
-    while(getline(file, line))
+    while (getline(file, line))
     {
         cout << line << endl;
     }
@@ -141,7 +176,7 @@ int main()
     do
     {
         cout << "\n===== CGPA CALCULATOR =====\n";
-        cout << "1. Calculate CGPA\n";
+        cout << "1. Calculate GPA and CGPA\n";
         cout << "2. View Saved Result\n";
         cout << "3. Exit\n";
 
@@ -150,7 +185,7 @@ int main()
 
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        switch(choice)
+        switch (choice)
         {
             case 1:
                 calculateCGPA();
@@ -168,7 +203,7 @@ int main()
                 cout << "Invalid Choice!\n";
         }
 
-    } while(choice != 3);
+    } while (choice != 3);
 
     return 0;
 }
